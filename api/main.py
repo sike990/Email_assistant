@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Email Assistant API",
+    title="MailSathi API",
     version="1.0.0",
     description="LLM-powered email categorization, action extraction, replies and drafting.",
     lifespan=lifespan,

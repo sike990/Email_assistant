@@ -1,6 +1,6 @@
-# Email Assistant
+# MailSathi — AI Email Assistant
 
-A smart, prompt-driven productivity tool designed to help you master your inbox. Built with Streamlit and powered by Groq's LLMs, this assistant automates the tedious parts of email management—categorization, action extraction, and drafting—so you can focus on what matters.
+A smart, prompt-driven productivity tool designed to help you master your inbox. Built with Streamlit, exposed as a FastAPI REST API, and powered by Groq's LLMs, MailSathi automates the tedious parts of email management—categorization, action extraction, and drafting—so you can focus on what matters.
 
 <!-- Application Demo Video -->
 ![App Interface](assets/ui.png)<br>
@@ -39,8 +39,8 @@ Tailor the agent's behavior by editing the system prompts for categorization, ex
 
 ### 1. Clone the Repository
 ```bash
-git clone <repository-url>
-cd Email_assistent
+git clone https://github.com/sike990/Email_assistant.git
+cd Email_assistant
 ```
 
 ### 2. Install Dependencies
@@ -109,7 +109,7 @@ Visit the "Prompt Configuration" section to tweak how the AI behaves. You can ad
 
 ## Project Structure
 ```
-Email_assistent/
+Email_assistant/
 ├── app.py                      # Main application entry point
 ├── services/
 │   ├── llm_services.py        # Core logic for Groq LLM interaction
