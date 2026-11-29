@@ -125,6 +125,48 @@ Email_assistent/
 └── .env                       # Environment variables (API keys)
 ```
 
+## REST API (FastAPI + SQLAlchemy)
+
+The same LLM service layer is also exposed as a REST API, backed by a relational database instead of JSON files.
+
+```bash
+uvicorn api.main:app --reload       # SQLite at data/email_assistant.db
+# open http://localhost:8000/docs for interactive Swagger docs
+```
+
+With Postgres via Docker Compose:
+
+```bash
+GROQ_API_KEY=... docker compose up --build
+```
+
+On first start the database is created and seeded from the JSON files in `data/` (idempotent: existing rows are never overwritten).
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/emails?unread_only=&tag=&sender=&limit=&offset=` | List emails, newest first, filtered and paginated |
+| GET / PATCH | `/emails/{id}` | Read an email / mark read or unread |
+| POST | `/emails/{id}/process` | Categorize + extract action item with the LLM |
+| POST | `/emails/process` | Batch-process all emails; per-email failures reported, batch continues |
+| POST | `/emails/{id}/reply` | Generate and store an auto-reply |
+| POST | `/agent/query` | Ask questions about the whole inbox, with chat history |
+| GET / PUT | `/prompts`, `/prompts/{key}` | Read / edit the system prompts |
+| POST | `/drafts/generate` | Generate a draft (not saved) |
+| GET / POST / DELETE | `/drafts`, `/drafts/{id}` | Manage saved drafts |
+| GET | `/health` | Liveness + DB check |
+
+Design notes:
+- **Schema:** `emails`, `email_tags` (one row per tag, indexed, so tag filters are joins rather than JSON scans), `prompts`, `drafts`.
+- **Database-agnostic:** set `DATABASE_URL` to switch between SQLite and Postgres; no code changes.
+- **Error mapping:** missing API key → `503`, LLM provider failure or unparseable output → `502`, unknown resource → `404`, invalid input (e.g. bad email address) → `422`.
+- **Models:** set `GROQ_FAST_MODEL` / `GROQ_SMART_MODEL` to change Groq models without code changes.
+
+Tests use a fake LLM (dependency override) and a throwaway SQLite database, so they never call Groq:
+
+```bash
+pytest -q
+```
+
 ---
 
 ## Technologies Used
@@ -132,6 +174,8 @@ Email_assistent/
 - **[Streamlit](https://streamlit.io/)**: Fast web app framework for Python
 - **[Groq](https://groq.com/)**: High-performance LLM inference
 - **[LangChain](https://www.langchain.com/)**: LLM application framework
+- **[FastAPI](https://fastapi.tiangolo.com/)** + **[SQLAlchemy](https://www.sqlalchemy.org/)**: REST API and ORM (SQLite / PostgreSQL)
+- **Docker** and **GitHub Actions**: containerized deployment and CI tests
 - **Python 3.x**: Core programming language
 
 

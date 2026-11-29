@@ -3,3 +3,8 @@ myenv
 services/__pycache__/
 data/dump.md
 Email_assistant_User_requirements.pdf
+test.py
+ARCHITECTURE.md
+data/*.db
+**/__pycache__/
+.pytest_cache/

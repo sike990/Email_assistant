@@ -7,6 +7,10 @@ from services.utils import parse_json_output, parse_list_output
 # Load environment variables (API keys)
 load_dotenv()
 
+# Model names are configurable because Groq retires models over time.
+FAST_MODEL = os.getenv("GROQ_FAST_MODEL", "openai/gpt-oss-20b")     # classification / extraction
+SMART_MODEL = os.getenv("GROQ_SMART_MODEL", "openai/gpt-oss-120b")  # replies, drafts, global agent
+
 def process_email(email_body: str, instruction_text: str, temperature: float = 1.0):
     """
     Generic function to process an email with a given instruction.
@@ -17,7 +21,7 @@ def process_email(email_body: str, instruction_text: str, temperature: float = 1
         raise RuntimeError("Groq API Key is absent")
     
     llm = ChatGroq(
-        model="llama-3.1-8b-instant",
+        model=FAST_MODEL,
         groq_api_key=api_key,
         temperature=temperature
     )
@@ -44,7 +48,7 @@ def categorize_email(email_body: str, user_instructions: str = "") -> list:
     
     # Using a lower temperature for more deterministic categorization
     llm = ChatGroq(
-        model="llama-3.1-8b-instant",
+        model=FAST_MODEL,
         groq_api_key=api_key,
         temperature=0.0
     )
@@ -86,7 +90,7 @@ def extract_action_items(email_body: str, user_instructions: str = "") -> dict:
         raise RuntimeError("Groq API Key is absent")
     
     llm = ChatGroq(
-        model="llama-3.1-8b-instant",
+        model=FAST_MODEL,
         groq_api_key=api_key,
         temperature=0.0
     )
@@ -138,7 +142,7 @@ def generate_auto_reply(email_body: str, user_instructions: str = "") -> str:
     
     # Slightly higher temperature for more creative/natural writing
     llm = ChatGroq(
-        model="llama-3.3-70b-versatile",
+        model=SMART_MODEL,
         groq_api_key=api_key,
         temperature=0.7
     )
@@ -181,7 +185,7 @@ def process_global_query(emails: list, query: str, chat_history: list = [], temp
         raise RuntimeError("Groq API Key is absent")
     
     llm = ChatGroq(
-        model="llama-3.3-70b-versatile",
+        model=SMART_MODEL,
         groq_api_key=api_key,
         temperature=temperature
     )
@@ -227,7 +231,7 @@ def generate_draft(prompt: str, recipient: str, recipient_email: str, subject: s
         raise RuntimeError("Groq API Key is absent")
     
     llm = ChatGroq(
-        model="llama-3.3-70b-versatile",
+        model=SMART_MODEL,
         groq_api_key=api_key,
         temperature=temperature
     )
